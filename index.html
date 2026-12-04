@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#090b09" />
+    <meta name="description" content="A hostile digital environment. Accept all cookies to continue." />
+    <title>OPT IN OR DIE // A HOSTILE DIGITAL ENVIRONMENT</title>
+  </head>
+  <body>
+    <div id="game"></div>
+    <div class="crt-overlay" aria-hidden="true"></div>
+    <main id="ui">
+      <section id="title-screen" class="screen visible title-screen">
+        <div class="title-card">
+          <div class="micro">NETWORK SECURITY DIVISION // BUILD 98.07.16</div>
+          <h1>OPT IN <span>OR DIE</span></h1>
+          <div class="subtitle">THE COMMUTE HOME // A HOSTILE DIGITAL ENVIRONMENT</div>
+          <div class="cookie-box">
+            <div class="box-head">◉ IMPORTANT PRIVACY UPDATE</div>
+            <p>Your shift is over. Find the transit gate, shop for dinner, collect your paycheck and get home.</p>
+            <p class="small">CookieCorp™ has adjusted the route. Refusal may affect service quality.</p>
+            <div class="button-row"><button id="accept">ACCEPT ALL</button><button id="reject" class="secondary">REJECT ALL</button></div>
+          </div>
+          <div class="title-footer">[ W A S D ] MOVE &nbsp; [ MOUSE ] LOOK &nbsp; [ E ] INTERACT</div>
+        </div>
+      </section>
+      <section id="hud" class="hidden">
+        <div class="hud-top"><div class="brand">OPT IN <b>OR DIE</b></div><div class="session">SESSION <span id="session-id">98-0F-2A</span></div></div>
+        <div class="hud-left"><div class="panel-label">NETWORK STATUS</div><div>AUDITOR: <span id="auditor-status" class="green">PATROLLING</span></div><div>TRACE: <span id="trace">00%</span></div><div class="meter"><i id="trace-meter"></i></div><div class="panel-label">POINTS: <span id="points">000000</span></div><div class="panel-label map-title">LOCAL MAP</div><div id="minimap"></div></div>
+        <div id="message" class="message">SHIFT ENDED. ROUTE HOME: ASSIGNED.</div>
+        <div id="ad-prompt" class="ad-prompt hidden"><span>NEARBY INTERACTION</span><br><b id="ad-name">SOMETHING BRAND</b><br><small id="ad-help">[E] INTERACT</small></div>
+        <div id="crosshair">+</div>
+        <div class="hud-bottom"><span id="objective">OBJECTIVE: CLOCK OUT AT YOUR DESK</span><span id="clock">00:00</span><span>WASD MOVE · MOUSE LOOK · E INTERACT · ESC RELEASE</span></div>
+      </section>
+      <section id="ad-modal" class="modal hidden" aria-live="polite"></section>
+      <section id="end-screen" class="screen hidden end-screen"><div class="end-card"><div id="end-kicker" class="micro">SESSION COMPLETE</div><h2 id="end-title"></h2><p id="end-copy"></p><section class="score-submit"><div class="panel-label">NETWORK LEADERBOARD</div><form id="score-form"><label for="score-name">PLAYER HANDLE</label><div><input id="score-name" name="name" maxlength="20" autocomplete="nickname" placeholder="LOCAL GHOST" required><button type="submit">UPLOAD SCORE</button></div></form><p id="score-status" class="small" aria-live="polite"></p><ol id="leaderboard"></ol></section><button id="restart">RESTART SESSION</button></div></section>
+      <div id="pause" class="pause hidden">CLICK TO RE-ENTER SESSION</div>
+      <div id="touch-controls" class="touch-controls hidden" aria-label="Touch controls"><div id="move-pad" class="move-pad"><i></i></div><div class="touch-actions"><button id="touch-interact">INTERACT</button><div id="look-pad" class="look-pad">DRAG TO LOOK</div></div></div>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
