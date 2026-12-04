@@ -13,6 +13,7 @@ import { GameUI } from './ui.js';
 import { buildEnvironment } from './environment.js';
 import { AudioBed } from './audio.js';
 import './overrides.css';
+import './touch.css';
 
 const ui = new GameUI();
 window.__maze = MAZE;
@@ -20,7 +21,8 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'hi
 const renderScale=Math.min(devicePixelRatio,1.5);renderer.setPixelRatio(renderScale); renderer.setSize(innerWidth, innerHeight); renderer.shadowMap.enabled = false; renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.domElement.id = 'view'; document.querySelector('#game').appendChild(renderer.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x090d09); scene.fog = new THREE.Fog(0x090d09, 9, 39);
-const camera = new THREE.PerspectiveCamera(74, innerWidth / innerHeight, .12, 42); camera.rotation.order = 'YXZ';
+const fovFor=aspect=>aspect<1?Math.min(90,2*Math.atan(Math.tan(THREE.MathUtils.degToRad(27.5))/aspect)*180/Math.PI):74;
+const camera = new THREE.PerspectiveCamera(fovFor(innerWidth/innerHeight), innerWidth / innerHeight, .12, 42); camera.rotation.order = 'YXZ';
 const clock = new THREE.Clock();
 scene.add(new THREE.HemisphereLight(0xa3b67a, 0x21170e, 1.25));
 const ambient = new THREE.AmbientLight(0x82935a, .48); scene.add(ambient);
@@ -82,6 +84,7 @@ let active=false, ended=false, modalOpen=false, elapsed=0, trace=0, lastMessage=
 const keys = new Set();
 const touchMove={forward:0,side:0},touchLook={id:null,x:0,y:0};
 const isTouch=matchMedia('(pointer: coarse)').matches;
+document.body.classList.toggle('touch',isTouch);
 let district=-1,nextAuditorLine=0,commuteStage=0;
 const districtInfo=[
   {name:'OFFICE INTRANET // CLOCK OUT',fog:0x090d09,far:39,ambient:.48},
@@ -97,7 +100,25 @@ document.addEventListener('mousemove',e=>{if(!active||ended||modalOpen||document
 document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['w','a','s','d','e','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys.add(k);if(k==='e'&&!e.repeat)interact();});
 document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 ui.onResume(()=>{if(!isTouch)renderer.domElement.requestPointerLock?.()}); ui.onRestart(()=>location.reload());
-if(isTouch){const movePad=document.querySelector('#move-pad'),moveThumb=movePad.querySelector('i'),lookPad=document.querySelector('#look-pad');const vectorFrom=(e,el)=>{const r=el.getBoundingClientRect(),radius=Math.min(r.width,r.height)*.34;return {x:Math.max(-1,Math.min(1,(e.clientX-(r.left+r.width/2))/radius)),y:Math.max(-1,Math.min(1,(e.clientY-(r.top+r.height/2))/radius)),radius}};const updateMove=e=>{const v=vectorFrom(e,movePad);touchMove.side=v.x;touchMove.forward=-v.y;moveThumb.style.transform=`translate(${v.x*v.radius}px,${v.y*v.radius}px)`};movePad.addEventListener('pointerdown',e=>{movePad.setPointerCapture(e.pointerId);updateMove(e)});movePad.addEventListener('pointermove',e=>{if(e.buttons)updateMove(e)});for(const type of ['pointerup','pointercancel'])movePad.addEventListener(type,()=>{touchMove.forward=0;touchMove.side=0;moveThumb.style.transform='translate(0,0)'});lookPad.addEventListener('pointerdown',e=>{lookPad.setPointerCapture(e.pointerId);touchLook.id=e.pointerId;touchLook.x=e.clientX;touchLook.y=e.clientY});lookPad.addEventListener('pointermove',e=>{if(touchLook.id!==e.pointerId)return;player.yaw-=(e.clientX-touchLook.x)*.006;player.pitch=Math.max(-1.35,Math.min(1.35,player.pitch-(e.clientY-touchLook.y)*.006));touchLook.x=e.clientX;touchLook.y=e.clientY});for(const type of ['pointerup','pointercancel'])lookPad.addEventListener(type,()=>touchLook.id=null);document.querySelector('#touch-interact').addEventListener('pointerdown',e=>{e.preventDefault();interact()});}
+if(isTouch)setupTouch();
+function setupTouch(){
+  const zone=document.querySelector('#move-zone'),pad=document.querySelector('#move-pad'),thumb=pad.querySelector('i'),view=renderer.domElement,button=document.querySelector('#touch-interact');
+  const stick={id:null,x:0,y:0},radius=48,deadZone=.16;
+  const release=()=>{stick.id=null;touchLook.id=null;touchMove.forward=0;touchMove.side=0;thumb.style.transform='';pad.classList.remove('active');pad.style.left=pad.style.top=''};
+  const steer=e=>{let x=(e.clientX-stick.x)/radius,y=(e.clientY-stick.y)/radius;const len=Math.hypot(x,y);if(len>1){x/=len;y/=len}thumb.style.transform=`translate(${x*radius}px,${y*radius}px)`;const idle=len<deadZone;touchMove.side=idle?0:x;touchMove.forward=idle?0:-y;};
+  // The stick appears wherever the thumb lands, so nobody has to look for it.
+  zone.addEventListener('pointerdown',e=>{if(stick.id!==null)return;e.preventDefault();stick.id=e.pointerId;stick.x=e.clientX;stick.y=e.clientY;zone.setPointerCapture(e.pointerId);const r=zone.getBoundingClientRect();pad.style.left=`${e.clientX-r.left}px`;pad.style.top=`${e.clientY-r.top}px`;pad.classList.add('active');});
+  zone.addEventListener('pointermove',e=>{if(e.pointerId===stick.id)steer(e)});
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])zone.addEventListener(type,e=>{if(e.pointerId!==stick.id)return;stick.id=null;touchMove.forward=0;touchMove.side=0;thumb.style.transform='';pad.classList.remove('active');pad.style.left=pad.style.top='';});
+  // Any drag on the game view turns the camera.
+  view.addEventListener('pointerdown',e=>{if(touchLook.id!==null)return;view.setPointerCapture(e.pointerId);touchLook.id=e.pointerId;touchLook.x=e.clientX;touchLook.y=e.clientY});
+  view.addEventListener('pointermove',e=>{if(touchLook.id!==e.pointerId||!active||modalOpen)return;player.yaw-=(e.clientX-touchLook.x)*.007;player.pitch=Math.max(-1.35,Math.min(1.35,player.pitch-(e.clientY-touchLook.y)*.005));touchLook.x=e.clientX;touchLook.y=e.clientY});
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])view.addEventListener(type,e=>{if(e.pointerId===touchLook.id)touchLook.id=null});
+  button.addEventListener('pointerdown',e=>{e.preventDefault();interact()});
+  document.querySelector('.hud-left').addEventListener('click',e=>e.currentTarget.classList.toggle('expanded'));
+  // A modal or app switch can swallow the finger-up event; never leave the player walking.
+  ui.onControlsHidden(release);document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});
+}
 function move(dt){
   const forward=Math.max(-1,Math.min(1,(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0)+touchMove.forward)), side=Math.max(-1,Math.min(1,(keys.has('d')?1:0)-(keys.has('a')?1:0)+touchMove.side));
   const rot=(keys.has('arrowright')?1:0)-(keys.has('arrowleft')?1:0); if(rot)player.yaw-=rot*dt*1.7;
@@ -134,7 +155,7 @@ function tick(){
     if(!modalOpen&&document.pointerLockElement===renderer.domElement&&elapsed>=nextAdAt){const ad=generateAdEvent(lastAdType);lastAdType=ad.type;adCount++;openPopup(ad); }
     if(hunter.sawPlayer&&!hunter.revealed){hunter.revealed=true;audio.spotted(hunter.pos.x,hunter.pos.z,!hunter.lineClear);ui.say('MOTION DETECTED AHEAD.',3600);document.body.classList.add('glitch');setTimeout(()=>document.body.classList.remove('glitch'),700);}
     if(elapsed>nextAnnouncement){ui.say(announcements[Math.floor(Math.random()*announcements.length)],3400);audio.tone(440,.12,'square',.04);audio.tone(523,.19,'square',.035);nextAnnouncement=elapsed+20+Math.random()*20;}
-    if(!modalOpen){const finding=discoveries.find(d=>!d.found&&Math.hypot(player.x-(d.cell[0]*CELL+2),player.z-(d.cell[1]*CELL+2))<3.6),shop=environment.shopItems.find(it=>!it.collected&&Math.hypot(player.x-(it.cell[0]*CELL+2),player.z-(it.cell[1]*CELL+2))<3.6),stop=COMMUTE_STOPS[Math.min(commuteStage,3)],stopNear=stop&&Math.hypot(player.x-(stop.cell[0]*CELL+2),player.z-(stop.cell[1]*CELL+2))<3.6;if(shop&&commuteStage===2)ui.adPrompt(true,shop.name,'[E] PICK UP','MALL PURCHASE');else if(stopNear)ui.adPrompt(true,stop.label,'[E] INTERACT','COMMUTE CHECKPOINT');else if(finding)ui.adPrompt(true,finding.label,'[E] READ','FOUND MESSAGE');else ui.adPrompt(false);const objectives=['CLOCK OUT AT YOUR DESK','VALIDATE YOUR TRANSIT FARE','PICK UP 2 ITEMS AT THE MALL ('+environment.shopItems.filter(it=>it.collected).length+'/2)','COLLECT YOUR PAYCHECK AT PAYPATH™','FIND THE DOOR HOME · 1,000*'];ui.objective('OBJECTIVE: '+objectives[commuteStage]);ui.clock(elapsed);const targets=commuteStage===2?environment.shopItems.filter(it=>!it.collected).map(it=>({cell:it.cell,kind:'shop'})):[{cell:COMMUTE_STOPS[commuteStage===4?3:commuteStage===3?2:commuteStage].cell,kind:commuteStage===4?'home':'objective'}];ui.updateMap(player,hunter,targets);}
+    if(!modalOpen){const reach=r=>isTouch?r:3.6;const finding=discoveries.find(d=>!d.found&&Math.hypot(player.x-(d.cell[0]*CELL+2),player.z-(d.cell[1]*CELL+2))<reach(2.6)),shop=environment.shopItems.find(it=>!it.collected&&Math.hypot(player.x-(it.cell[0]*CELL+2),player.z-(it.cell[1]*CELL+2))<reach(2.5)),stop=COMMUTE_STOPS[Math.min(commuteStage,3)],stopNear=stop&&Math.hypot(player.x-(stop.cell[0]*CELL+2),player.z-(stop.cell[1]*CELL+2))<reach(2.8);if(shop&&commuteStage===2)ui.adPrompt(true,shop.name,'[E] PICK UP','MALL PURCHASE');else if(stopNear)ui.adPrompt(true,stop.label,'[E] INTERACT','COMMUTE CHECKPOINT');else if(finding)ui.adPrompt(true,finding.label,'[E] READ','FOUND MESSAGE');else ui.adPrompt(false);const objectives=['CLOCK OUT AT YOUR DESK','VALIDATE YOUR TRANSIT FARE','PICK UP 2 ITEMS AT THE MALL ('+environment.shopItems.filter(it=>it.collected).length+'/2)','COLLECT YOUR PAYCHECK AT PAYPATH™','FIND THE DOOR HOME · 1,000*'];ui.objective('OBJECTIVE: '+objectives[commuteStage]);ui.clock(elapsed);const targets=commuteStage===2?environment.shopItems.filter(it=>!it.collected).map(it=>({cell:it.cell,kind:'shop'})):[{cell:COMMUTE_STOPS[commuteStage===4?3:commuteStage===3?2:commuteStage].cell,kind:commuteStage===4?'home':'objective'}];ui.updateMap(player,hunter,targets);}
     camera.position.set(player.x,1.67+(player.moving?Math.sin(elapsed*13)*.035:0),player.z);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');
     // A faint flicker is communicated as hostile transmission noise, not camera shake.
     if(Math.random()<.0018)document.body.classList.add('glitch');else if(Math.random()<.18)document.body.classList.remove('glitch');
@@ -144,4 +165,4 @@ function tick(){
   homeLight.intensity=1.8+Math.max(0,Math.sin(clock.elapsedTime*1.4))*.45;composer.render();
 }
 tick();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);fxaaPass.material.uniforms.resolution.value.set(1/(innerWidth*renderScale),1/(innerHeight*renderScale));});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.fov=fovFor(camera.aspect);camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);fxaaPass.material.uniforms.resolution.value.set(1/(innerWidth*renderScale),1/(innerHeight*renderScale));});

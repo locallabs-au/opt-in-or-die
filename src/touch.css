@@ -1,0 +1,72 @@
+/* Phone and tablet layout. Everything here is scoped to coarse-pointer devices. */
+.touch-only{display:none}
+body.touch .touch-only{display:block}
+body.touch .keys-only{display:none}
+body.touch{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body.touch input{-webkit-user-select:text;user-select:text;font-size:16px}
+body.touch button{touch-action:manipulation;min-height:44px}
+body.touch #view{touch-action:none}
+
+body.touch .title-screen,body.touch .end-screen{overflow:auto;place-items:safe center;padding:max(12px,env(safe-area-inset-top)) 0 max(12px,env(safe-area-inset-bottom))}
+body.touch .title-card,body.touch .end-card{max-height:none;overflow:visible;padding-bottom:44px}
+body.touch .title-card h1{font-size:clamp(46px,15vw,84px);letter-spacing:-.02em;word-spacing:.12em}
+
+/* Objective and timer take the top edge; the brand bar is dropped to save room. */
+body.touch .hud-top,body.touch .hud-bottom span:last-child{display:none}
+body.touch .hud-bottom{top:0;bottom:auto;gap:12px;justify-content:space-between;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 14px max(12px,env(safe-area-inset-left));background:linear-gradient(#050705f2 70%,transparent);font-size:12px;line-height:1.35}
+body.touch .hud-bottom span:first-child{display:block;color:#e0d08a;font-weight:bold}
+
+/* Compact status and map; tap to enlarge. */
+body.touch .hud-left{--cell:4px;pointer-events:auto;top:calc(env(safe-area-inset-top) + 52px);bottom:auto;left:max(8px,env(safe-area-inset-left));width:auto;transform:none;padding:7px;font-size:10px;line-height:1.6}
+body.touch .hud-left .panel-label{margin:0;font-size:10px}
+body.touch .hud-left .map-title{display:none}
+body.touch .hud-left .meter{margin:2px 0 4px}
+body.touch .hud-left>.panel-label:first-child{display:none}
+body.touch #minimap{grid-template-columns:repeat(21,var(--cell))!important;grid-auto-rows:var(--cell)!important;gap:1px!important;padding:2px;margin-top:4px;max-width:none}
+body.touch .hud-left.expanded{--cell:9px;z-index:6}
+body.touch #minimap i.target::after{font-size:10px}
+
+body.touch .message{top:calc(env(safe-area-inset-top) + 52px);left:auto;right:max(8px,env(safe-area-inset-right));transform:none;max-width:calc(100vw - 160px);font-size:12px;padding:8px 10px}
+body.touch .ad-prompt{bottom:calc(env(safe-area-inset-bottom) + 190px);width:max-content;max-width:80vw;padding:8px 16px;pointer-events:none}
+
+body.touch .touch-controls{display:block;padding:0}
+body.touch .move-zone{position:absolute;left:0;bottom:0;width:45%;height:48%;pointer-events:auto;touch-action:none}
+body.touch .move-pad{position:absolute;left:calc(env(safe-area-inset-left) + 80px);top:calc(100% - 88px - env(safe-area-inset-bottom));transform:translate(-50%,-50%);width:124px;height:124px;pointer-events:none;opacity:.65}
+body.touch .move-pad.active{opacity:1}
+body.touch .move-pad i{width:48px;height:48px}
+body.touch #touch-interact{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 34px);width:108px;height:108px;border-radius:50%;pointer-events:auto;touch-action:none;font-size:13px;font-weight:bold;color:#c6d18b;background:#11190dcc;border:2px solid #8da45b88;box-shadow:none;transform:none}
+body.touch #touch-interact.ready{color:#17120a;background:#e4c85c;border-color:#fff0a8;box-shadow:0 0 22px #e4c85c99}
+
+body.touch .ad-window{max-height:calc(100dvh - 20px)}
+body.touch .captcha-grid{margin-left:auto;margin-right:auto}
+body.touch .swarm-window header button{min-width:44px;font-size:22px;margin:-4px -6px -4px 0}
+body.touch .swarm-window header{align-items:center}
+
+@media (orientation:landscape) and (max-height:540px){
+  body.touch .message{left:50%;right:auto;transform:translateX(-50%);max-width:calc(100vw - 340px)}
+  body.touch .ad-prompt{bottom:calc(env(safe-area-inset-bottom) + 14px);max-width:calc(100vw - 340px)}
+  body.touch .move-zone{width:40%;height:65%}
+  body.touch .title-card h1{font-size:46px;margin-top:10px}
+  body.touch .subtitle{margin-bottom:12px}
+  body.touch .captcha-grid button{height:52px}
+}
+
+/* Short landscape screens: keep the map clear of the movement stick. */
+@media (orientation:landscape) and (max-height:540px){
+  body.touch .hud-left{--cell:3px;top:calc(env(safe-area-inset-top) + 40px)}
+  body.touch .hud-left.expanded{--cell:9px}
+  body.touch .move-pad{width:108px;height:108px;top:calc(100% - 68px - env(safe-area-inset-bottom))}
+  body.touch #touch-interact{width:96px;height:96px;bottom:calc(env(safe-area-inset-bottom) + 20px)}
+}
+body.touch #touch-interact{padding:0}
+body.touch .hud-left{z-index:0;isolation:isolate}
+body.touch .hud-left.expanded{z-index:6}
+@media (orientation:landscape) and (max-height:540px){
+  body.touch .ad-captcha .ad-content{padding:10px 18px}
+  body.touch .ad-captcha h2{font-size:22px;margin:4px 0}
+  body.touch .ad-captcha .ad-copy{font-size:12px;margin:0}
+  body.touch .ad-captcha .captcha-grid{margin-top:8px;margin-bottom:8px}
+  body.touch .ad-captcha .captcha-grid button{height:46px;font-size:24px}
+  body.touch .ad-captcha .ad-primary{display:block;margin:0 auto}
+  body.touch .ad-captcha .ad-foot{margin-top:8px;padding-top:6px}
+}

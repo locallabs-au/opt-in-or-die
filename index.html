@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#090b09" />
     <meta name="description" content="A hostile digital environment. Accept all cookies to continue." />
     <title>OPT IN OR DIE // A HOSTILE DIGITAL ENVIRONMENT</title>
@@ -22,7 +22,8 @@
             <p class="small">CookieCorp™ has adjusted the route. Refusal may affect service quality.</p>
             <div class="button-row"><button id="accept">ACCEPT ALL</button><button id="reject" class="secondary">REJECT ALL</button></div>
           </div>
-          <div class="title-footer">[ W A S D ] MOVE &nbsp; [ MOUSE ] LOOK &nbsp; [ E ] INTERACT</div>
+          <div class="title-footer touch-only">LEFT THUMB MOVES &nbsp;·&nbsp; DRAG ELSEWHERE TO LOOK &nbsp;·&nbsp; TAP TO INTERACT</div>
+          <div class="title-footer keys-only">[ W A S D ] MOVE &nbsp; [ MOUSE ] LOOK &nbsp; [ E ] INTERACT</div>
         </div>
       </section>
       <section id="hud" class="hidden">
@@ -36,7 +37,7 @@
       <section id="ad-modal" class="modal hidden" aria-live="polite"></section>
       <section id="end-screen" class="screen hidden end-screen"><div class="end-card"><div id="end-kicker" class="micro">SESSION COMPLETE</div><h2 id="end-title"></h2><p id="end-copy"></p><section class="score-submit"><div class="panel-label">NETWORK LEADERBOARD</div><form id="score-form"><label for="score-name">PLAYER HANDLE</label><div><input id="score-name" name="name" maxlength="20" autocomplete="nickname" placeholder="LOCAL GHOST" required><button type="submit">UPLOAD SCORE</button></div></form><p id="score-status" class="small" aria-live="polite"></p><ol id="leaderboard"></ol></section><button id="restart">RESTART SESSION</button></div></section>
       <div id="pause" class="pause hidden">CLICK TO RE-ENTER SESSION</div>
-      <div id="touch-controls" class="touch-controls hidden" aria-label="Touch controls"><div id="move-pad" class="move-pad"><i></i></div><div class="touch-actions"><button id="touch-interact">INTERACT</button><div id="look-pad" class="look-pad">DRAG TO LOOK</div></div></div>
+      <div id="touch-controls" class="touch-controls hidden" aria-label="Touch controls"><div id="move-zone" class="move-zone"><div id="move-pad" class="move-pad"><i></i></div></div><button id="touch-interact" type="button">INTERACT</button></div>
     </main>
     <script type="module" src="/src/main.js"></script>
   </body>
